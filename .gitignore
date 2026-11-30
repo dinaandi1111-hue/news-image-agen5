@@ -1,0 +1,5 @@
+bounty_lab/
+output/
+__pycache__/
+*.tar.gz
+makefun-keypair.json
