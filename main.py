@@ -16,12 +16,18 @@ OUT = os.path.join(OUT_DIR, "entry.png")
 
 def main():
     # umask 022 so any file we create is readable by the grader (0644).
+    # Never chmod the output directory itself: in the grader /output is a
+    # mount point owned by root and chmod on it fails with EPERM (exit 1).
     os.umask(0o022)
-    os.makedirs(OUT_DIR, exist_ok=True)
-    os.chmod(OUT_DIR, 0o755)
-    shutil.copyfile(SRC, OUT)
-    os.chmod(OUT, 0o644)
-    print(f"Wrote {OUT} ({os.path.getsize(OUT)} bytes)")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", OUT_DIR)
+    out = os.path.join(out_dir, "entry.png")
+    os.makedirs(out_dir, exist_ok=True)
+    shutil.copyfile(SRC, out)
+    try:
+        os.chmod(out, 0o644)
+    except OSError:
+        pass
+    print(f"Wrote {out} ({os.path.getsize(out)} bytes)")
 
 
 if __name__ == "__main__":
